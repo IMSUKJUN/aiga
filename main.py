@@ -10,6 +10,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -146,18 +147,20 @@ async def import_chat(file: UploadFile = File(...), tree_id: str = "", title: st
     # 플랫폼별 파싱
     shots = parse_shots(data)
 
-    # Shot 저장
+    # Shot 저장 (선형 체인: parent_id 순차 연결)
+    prev_id = None
     for i, shot in enumerate(shots):
         shot_id = f"A{i+1}"
         sb.table("shots").insert({
             "id": shot_id,
             "tree_id": tree_id,
-            "parent_id": None,
+            "parent_id": prev_id,
             "branch": "A",
             "seq": i + 1,
             "user_content": shot["user"],
             "asst_content": shot["assistant"],
         }).execute()
+        prev_id = shot_id
 
     # Trunk 자동 생성 (선형이므로 A1~마지막)
     if shots:

@@ -150,7 +150,7 @@ async def import_chat(file: UploadFile = File(...), tree_id: str = "", title: st
     # Shot 저장 (선형 체인: parent_id 순차 연결)
     prev_id = None
     for i, shot in enumerate(shots):
-        shot_id = f"A{i+1}"
+        shot_id = f"{tree_id}_A{i+1}"
         sb.table("shots").insert({
             "id": shot_id,
             "tree_id": tree_id,
